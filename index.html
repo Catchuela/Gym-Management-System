@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitPro Gym Management System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <div class="sidebar">
+        <div class="logo">
+            <div class="logo-icon">💪</div>
+            <h2>FitPro</h2>
+        </div>
+        
+        <nav class="nav-menu">
+            <a href="#" class="nav-item active" onclick="showTab(event, 'dashboard')">
+                <span class="icon">📊</span>
+                <span>Dashboard</span>
+            </a>
+            <a href="#" class="nav-item" onclick="showTab(event, 'members')">
+                <span class="icon">👥</span>
+                <span>Members</span>
+            </a>
+            <a href="#" class="nav-item" onclick="showTab(event, 'register')">
+                <span class="icon">➕</span>
+                <span>New Member</span>
+            </a>
+            <a href="#" class="nav-item" onclick="showTab(event, 'attendance')">
+                <span class="icon">✓</span>
+                <span>Attendance</span>
+            </a>
+            <a href="#" class="nav-item" onclick="showTab(event, 'payments')">
+                <span class="icon">💳</span>
+                <span>Payments</span>
+            </a>
+            <a href="#" class="nav-item" onclick="showTab(event, 'reports')">
+                <span class="icon">📈</span>
+                <span>Reports</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="system-fee-badge">
+                <p>Monthly System Fee</p>
+                <h3>$99/mo</h3>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile Overlay -->
+    <div class="mobile-overlay" onclick="toggleMobileMenu()"></div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Top Header -->
+        <header class="top-header">
+            <div class="header-left">
+                <button class="mobile-menu-btn" onclick="toggleMobileMenu()">☰</button>
+                <div>
+                    <h1 id="pageTitle">Dashboard</h1>
+                    <p id="pageSubtitle">Welcome back! Here's your gym overview</p>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="date-display">
+                    <span class="icon">📅</span>
+                    <span id="currentDate"></span>
+                </div>
+                <div class="user-profile">
+                    <div class="avatar">GM</div>
+                    <span>Gym Manager</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="tab-content active">
+            <div class="stats-grid">
+                <div class="stat-card blue">
+                    <div class="stat-icon">👥</div>
+                    <div class="stat-info">
+                        <h3 id="totalMembers">0</h3>
+                        <p>Total Members</p>
+                    </div>
+                    <div class="stat-trend positive">↑ 12%</div>
+                </div>
+
+                <div class="stat-card green">
+                    <div class="stat-icon">✓</div>
+                    <div class="stat-info">
+                        <h3 id="activeMembers">0</h3>
+                        <p>Active Members</p>
+                    </div>
+                    <div class="stat-trend positive">↑ 8%</div>
+                </div>
+
+                <div class="stat-card orange">
+                    <div class="stat-icon">⚠️</div>
+                    <div class="stat-info">
+                        <h3 id="expiringCount">0</h3>
+                        <p>Expiring Soon</p>
+                    </div>
+                    <div class="stat-trend">Next 7 days</div>
+                </div>
+
+                <div class="stat-card purple">
+                    <div class="stat-icon">💵</div>
+                    <div class="stat-info">
+                        <h3 id="totalRevenue">$0</h3>
+                        <p>This Month</p>
+                    </div>
+                    <div class="stat-trend positive">↑ 15%</div>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>⚠️ Expiring Memberships</h3>
+                        <span class="badge" id="expiringBadge">0</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-container">
+                            <table id="expiringTable">
+                                <thead>
+                                    <tr>
+                                        <th>Member</th>
+                                        <th>Phone</th>
+                                        <th>Expiry Date</th>
+                                        <th>Days Left</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>📊 Today's Activity</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="activity-stat">
+                            <div class="activity-icon">✓</div>
+                            <div>
+                                <h2 id="todayAttendance">0</h2>
+                                <p>Check-ins Today</p>
+                            </div>
+                        </div>
+                        <div class="recent-checkins" id="recentCheckins"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Members Tab -->
+        <div id="members" class="tab-content">
+            <div class="action-bar">
+                <div class="search-box">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" id="memberSearch" placeholder="Search members by name, email, or phone..." onkeyup="searchMembers()">
+                </div>
+                <div class="filter-group">
+                    <select id="statusFilter" onchange="filterMembers()">
+                        <option value="all">All Status</option>
+                        <option value="active">Active</option>
+                        <option value="expiring">Expiring Soon</option>
+                        <option value="expired">Expired</option>
+                    </select>
+                    <button class="btn btn-primary" onclick="showTab(event, 'register')">
+                        <span>➕</span> Add Member
+                    </button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    <div class="table-container">
+                        <table id="membersTable">
+                            <thead>
+                                <tr>
+                                    <th>Member ID</th>
+                                    <th>Name</th>
+                                    <th>Contact</th>
+                                    <th>Membership</th>
+                                    <th>Start Date</th>
+                                    <th>Expiry Date</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Register Tab -->
+        <div id="register" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <h3>👤 Member Information</h3>
+                </div>
+                <div class="card-body">
+                    <div id="registerAlert"></div>
+                    <form id="registerForm">
+                        <div class="form-section">
+                            <h4>Personal Details</h4>
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label>Full Name *</label>
+                                    <input type="text" name="name" required placeholder="Enter full name">
+                                </div>
+                                <div class="form-group">
+                                    <label>Email Address *</label>
+                                    <input type="email" name="email" required placeholder="member@example.com">
+                                </div>
+                                <div class="form-group">
+                                    <label>Phone Number *</label>
+                                    <input type="tel" name="phone" required placeholder="+1 (555) 000-0000">
+                                </div>
+                                <div class="form-group">
+                                    <label>Age</label>
+                                    <input type="number" name="age" min="10" max="100" placeholder="25">
+                                </div>
+                                <div class="form-group">
+                                    <label>Gender</label>
+                                    <select name="gender">
+                                        <option value="">Select Gender</option>
+                                        <option value="male">Male</option>
+                                        <option value="female">Female</option>
+                                        <option value="other">Other</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Emergency Contact</label>
+                                    <input type="tel" name="emergency" placeholder="Emergency contact number">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-section">
+                            <h4>Membership Plan</h4>
+                            <div class="membership-plans">
+                                <label class="plan-card">
+                                    <input type="radio" name="membershipType" value="1-month" required>
+                                    <div class="plan-content">
+                                        <h4>Monthly</h4>
+                                        <p class="price">$50</p>
+                                        <p class="duration">1 Month</p>
+                                    </div>
+                                </label>
+                                <label class="plan-card popular">
+                                    <input type="radio" name="membershipType" value="3-month">
+                                    <div class="plan-badge">Popular</div>
+                                    <div class="plan-content">
+                                        <h4>Quarterly</h4>
+                                        <p class="price">$135</p>
+                                        <p class="duration">3 Months</p>
+                                        <p class="savings">Save $15</p>
+                                    </div>
+                                </label>
+                                <label class="plan-card">
+                                    <input type="radio" name="membershipType" value="6-month">
+                                    <div class="plan-content">
+                                        <h4>Half-Yearly</h4>
+                                        <p class="price">$250</p>
+                                        <p class="duration">6 Months</p>
+                                        <p class="savings">Save $50</p>
+                                    </div>
+                                </label>
+                                <label class="plan-card best-value">
+                                    <input type="radio" name="membershipType" value="1-year">
+                                    <div class="plan-badge">Best Value</div>
+                                    <div class="plan-content">
+                                        <h4>Annual</h4>
+                                        <p class="price">$450</p>
+                                        <p class="duration">12 Months</p>
+                                        <p class="savings">Save $150</p>
+                                    </div>
+                                </label>
+                            </div>
+                            <div class="form-group" style="margin-top: 20px;">
+                                <label>Start Date *</label>
+                                <input type="date" name="startDate" required>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="button" class="btn btn-secondary" onclick="document.getElementById('registerForm').reset()">Clear Form</button>
+                            <button type="submit" class="btn btn-primary">
+                                <span>✓</span> Register Member
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Attendance Tab -->
+        <div id="attendance" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <h3>✓ Mark Attendance</h3>
+                </div>
+                <div class="card-body">
+                    <div id="attendanceAlert"></div>
+                    <div class="attendance-form">
+                        <div class="form-group">
+                            <label>Member ID *</label>
+                            <input type="text" id="attendanceMemberId" placeholder="Enter Member ID (e.g., MEM0001)">
+                        </div>
+                        <div class="form-group">
+                            <label>Date *</label>
+                            <input type="date" id="attendanceDate">
+                        </div>
+                        <button class="btn btn-success" onclick="markAttendance()">
+                            <span>✓</span> Mark Present
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3>📋 Attendance Log</h3>
+                </div>
+                <div class="card-body">
+                    <div class="search-box">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" id="attendanceSearch" placeholder="Search attendance..." onkeyup="searchAttendance()">
+                    </div>
+                    <div class="table-container">
+                        <table id="attendanceTable">
+                            <thead>
+                                <tr>
+                                    <th>Member ID</th>
+                                    <th>Member Name</th>
+                                    <th>Date</th>
+                                    <th>Check-in Time</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payments Tab -->
+        <div id="payments" class="tab-content">
+            <div class="action-bar">
+                <div class="search-box">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" id="paymentSearch" placeholder="Search payments..." onkeyup="searchPayments()">
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3>💳 Payment History</h3>
+                </div>
+                <div class="card-body">
+                    <div class="table-container">
+                        <table id="paymentsTable">
+                            <thead>
+                                <tr>
+                                    <th>Payment ID</th>
+                                    <th>Member</th>
+                                    <th>Membership Type</th>
+                                    <th>Amount</th>
+                                    <th>Payment Date</th>
+                                    <th>Method</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reports Tab -->
+        <div id="reports" class="tab-content">
+            <div class="stats-grid">
+                <div class="stat-card blue">
+                    <div class="stat-icon">💰</div>
+                    <div class="stat-info">
+                        <h3 id="reportTotalRevenue">$0</h3>
+                        <p>Total Revenue</p>
+                    </div>
+                </div>
+                <div class="stat-card green">
+                    <div class="stat-icon">📊</div>
+                    <div class="stat-info">
+                        <h3 id="reportAvgAttendance">0%</h3>
+                        <p>Avg. Attendance</p>
+                    </div>
+                </div>
+                <div class="stat-card purple">
+                    <div class="stat-icon">⭐</div>
+                    <div class="stat-info">
+                        <h3 id="reportRetention">0%</h3>
+                        <p>Retention Rate</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3>📈 Monthly Overview</h3>
+                </div>
+                <div class="card-body">
+                    <div class="report-summary">
+                        <div class="report-item">
+                            <h4>New Members This Month</h4>
+                            <p id="reportNewMembers">0</p>
+                        </div>
+                        <div class="report-item">
+                            <h4>Renewals This Month</h4>
+                            <p id="reportRenewals">0</p>
+                        </div>
+                        <div class="report-item">
+                            <h4>Total Payments</h4>
+                            <p id="reportPaymentCount">0</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
